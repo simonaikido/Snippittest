@@ -180,6 +180,9 @@ public class connector {
 	
 	
 	public void getServerResponse(String urladd){
+		if (!isAllowedUrl(urladd)) {
+			throw new IllegalArgumentException("Invalid URL");
+		}
 		try {
 			//http://url2parse
 			URL url = new URL(urladd);
@@ -191,6 +194,27 @@ public class connector {
 			}
 		} catch (Exception ex) {
 			ex.printStackTrace();
+		}
+	}
+
+	// ACTION REQUIRED: Add your allowed hosts before merging
+	private static final java.util.Set<String> ALLOWED_HOSTS = java.util.Set.of();
+
+	private static boolean isAllowedUrl(String raw) {
+		if (raw == null) return false;
+		try {
+			java.net.URI uri = new java.net.URI(raw);
+			String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(java.util.Locale.ROOT);
+			String host = uri.getHost();
+			if (!(scheme.equals("http") || scheme.equals("https")) || host == null || uri.getRawUserInfo() != null) return false;
+			host = host.toLowerCase(java.util.Locale.ROOT);
+			int port = uri.getPort();
+			if (port == -1 || (scheme.equals("http") && port == 80) || (scheme.equals("https") && port == 443)) {
+				return ALLOWED_HOSTS.contains(host);
+			}
+			return ALLOWED_HOSTS.contains(host + ":" + port);
+		} catch (java.net.URISyntaxException e) {
+			return false;
 		}
 	}
 	
